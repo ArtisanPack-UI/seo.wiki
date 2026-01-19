@@ -1,6 +1,7 @@
 ---
-title: Home
+title: ArtisanPack UI SEO Documentation Home
 ---
+
 # ArtisanPack UI SEO Documentation
 
 Welcome to the documentation for **ArtisanPack UI SEO**, a comprehensive Laravel SEO management package. This package provides everything you need to optimize your Laravel application for search engines, including meta tag management, social media optimization, structured data, URL redirects, XML sitemaps, and more.
