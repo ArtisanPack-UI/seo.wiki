@@ -175,24 +175,29 @@ $jsonLd = $schemaService->toJsonLd($schema);
 $types = $schemaService->getAvailableTypes();
 ```
 
-### Schema Builders
+### Available Schema Types
 
-Each schema type has a dedicated builder:
+The following 13 schema types are available via the SchemaFactory:
+
+- `Organization` - Company/organization info
+- `LocalBusiness` - Local business details
+- `WebSite` - Website-level schema
+- `WebPage` - Individual page schema
+- `Article` - News or scholarly articles
+- `BlogPosting` - Blog post entries
+- `Product` - E-commerce products
+- `Service` - Professional services
+- `Event` - Events and occurrences
+- `FAQPage` - FAQ pages
+- `BreadcrumbList` - Navigation breadcrumbs
+- `Review` - Reviews and ratings
+- `AggregateRating` - Aggregate rating data
+
+Get all supported types programmatically:
 
 ```php
-$schemaService->buildArticle($model, $data);
-$schemaService->buildBlogPosting($model, $data);
-$schemaService->buildProduct($model, $data);
-$schemaService->buildEvent($model, $data);
-$schemaService->buildOrganization($model, $data);
-$schemaService->buildLocalBusiness($model, $data);
-$schemaService->buildWebSite($model, $data);
-$schemaService->buildWebPage($model, $data);
-$schemaService->buildService($model, $data);
-$schemaService->buildFAQPage($model, $data);
-$schemaService->buildBreadcrumbList($model, $data);
-$schemaService->buildReview($model, $data);
-$schemaService->buildAggregateRating($model, $data);
+$factory = app(\ArtisanPackUI\SEO\Schema\SchemaFactory::class);
+$types = $factory->getSupportedTypes();
 ```
 
 ---
@@ -322,24 +327,38 @@ $robotsService = app('seo.robots');
 // Generate robots.txt content
 $content = $robotsService->generate();
 
-// Add disallow rule
-$robotsService->addDisallow('/admin');
-$robotsService->addDisallow('/api', 'Googlebot');
+// Add disallow rule (default user-agent: *)
+$robotsService->disallow('/admin');
+$robotsService->disallow('/api', 'Googlebot');
 
 // Add allow rule
-$robotsService->addAllow('/api/public');
-
-// Add sitemap
-$robotsService->addSitemap('https://example.com/sitemap.xml');
+$robotsService->allow('/api/public');
 
 // Set crawl delay
-$robotsService->setCrawlDelay(10);
+$robotsService->crawlDelay(10);
+$robotsService->crawlDelay(5, 'Bingbot');
 
-// Add bot-specific rules
-$robotsService->addBotRule('GPTBot', ['disallow' => ['/']]);
+// Add sitemap URL
+$robotsService->addSitemap('https://example.com/sitemap.xml');
 
-// Get rules for a bot
-$rules = $robotsService->getRulesForBot('Googlebot');
+// Set host directive
+$robotsService->setHost('example.com');
+
+// Get rules for a user-agent
+$rules = $robotsService->getRulesForUserAgent('Googlebot');
+
+// Get all user agents with rules
+$userAgents = $robotsService->getUserAgents();
+
+// Clear all rules
+$robotsService->clearRules();
+
+// Remove rules for specific user-agent
+$robotsService->removeUserAgent('GPTBot');
+
+// Check if enabled
+$enabled = $robotsService->isEnabled();
+$routeEnabled = $robotsService->isRouteEnabled();
 ```
 
 ---
@@ -359,29 +378,46 @@ $hreflangService = app(HreflangService::class);
 ### Methods
 
 ```php
-// Set hreflang URLs for a model
-$hreflangService->setHreflang($post, [
+// Get hreflang tags for a model (returns array ready for rendering)
+$tags = $hreflangService->getHreflangTags($post);
+// Returns: [['hreflang' => 'en', 'href' => '...'], ...]
+
+// Set alternate URL for a specific locale (requires SeoMeta)
+$seoMeta = $post->getOrCreateSeoMeta();
+$hreflangService->setAlternateUrl($seoMeta, 'en', 'https://example.com/post');
+$hreflangService->setAlternateUrl($seoMeta, 'fr', 'https://example.fr/article');
+
+// Set multiple alternate URLs at once
+$hreflangService->setAlternateUrls($seoMeta, [
     'en' => 'https://example.com/post',
     'fr' => 'https://example.fr/article',
-]);
+    'de' => 'https://example.de/beitrag',
+], replace: false); // false = merge, true = replace all
 
-// Add a single language
-$hreflangService->addLanguage($post, 'de', 'https://example.de/beitrag');
+// Remove an alternate URL
+$hreflangService->removeAlternateUrl($seoMeta, 'de');
 
-// Remove a language
-$hreflangService->removeLanguage($post, 'de');
+// Clear all alternate URLs
+$hreflangService->clearAlternateUrls($seoMeta);
 
-// Get all hreflang URLs
-$urls = $hreflangService->getHreflang($post);
+// Validate a locale code
+$isValid = $hreflangService->validateLocale('en-US'); // Returns bool
 
-// Generate hreflang tags
-$tags = $hreflangService->generateTags($post);
+// Get available locales for selection
+$locales = $hreflangService->getAvailableLocales();
+// Returns: [['value' => 'en', 'label' => 'English'], ...]
 
-// Validate hreflang configuration
-$errors = $hreflangService->validate($post);
+// Check if model has hreflang data
+$hasData = $hreflangService->hasHreflangData($post);
 
-// Get supported locales
-$locales = $hreflangService->getSupportedLocales();
+// Get hreflang count
+$count = $hreflangService->getHreflangCount($post);
+
+// Check if hreflang is enabled
+$enabled = $hreflangService->isEnabled();
+
+// Get default locale
+$defaultLocale = $hreflangService->getDefaultLocale();
 ```
 
 ---
@@ -465,6 +501,6 @@ $key = $cacheService->key('meta', $post->id);
 
 ## Next Steps
 
-- [Helper Functions](./helpers.md) - Helper reference
-- [Events](./events.md) - Event reference
-- [Models](./models.md) - Model documentation
+- [Helper Functions](Helpers) - Helper reference
+- [Events](Events) - Event reference
+- [Models](Models) - Model documentation

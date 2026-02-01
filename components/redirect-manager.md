@@ -88,7 +88,7 @@ Available filters:
 
 Matches the exact path:
 
-```
+```text
 Source: /old-page
 Target: /new-page
 
@@ -101,7 +101,7 @@ Target: /new-page
 
 Uses `*` and `?` wildcards:
 
-```
+```text
 Source: /blog/*
 Target: /articles/$1
 
@@ -113,7 +113,7 @@ Target: /articles/$1
 
 Uses regular expressions:
 
-```
+```text
 Source: ^/products/(\d+)$
 Target: /items/$1
 
@@ -251,6 +251,6 @@ The export button generates a CSV with all redirect data.
 
 ## Next Steps
 
-- [URL Redirects](../advanced/redirects.md) - Redirect documentation
-- [SEO Meta Editor](./seo-meta-editor.md) - Main SEO editor
-- [SEO Dashboard](./seo-dashboard.md) - Overview dashboard
+- [URL Redirects](Advanced-Redirects) - Redirect documentation
+- [SEO Meta Editor](Seo-Meta-Editor) - Main SEO editor
+- [SEO Dashboard](Seo-Dashboard) - Overview dashboard

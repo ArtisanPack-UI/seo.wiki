@@ -59,8 +59,8 @@ php artisan seo:generate-sitemap
 
 # Generate specific type
 php artisan seo:generate-sitemap --type=standard
-php artisan seo:generate-sitemap --type=images
-php artisan seo:generate-sitemap --type=videos
+php artisan seo:generate-sitemap --type=image
+php artisan seo:generate-sitemap --type=video
 php artisan seo:generate-sitemap --type=news
 ```
 
@@ -407,6 +407,6 @@ Event::listen(SitemapSubmitted::class, function ($event) {
 
 ## Next Steps
 
-- [Robots.txt](./robots.md) - Configure robots.txt
-- [Artisan Commands](./artisan-commands.md) - CLI reference
-- [Caching](./caching.md) - Cache configuration
+- [Robots.txt](Robots) - Configure robots.txt
+- [Artisan Commands](Artisan-Commands) - CLI reference
+- [Caching](Caching) - Cache configuration

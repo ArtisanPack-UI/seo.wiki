@@ -66,7 +66,7 @@ The SEO Analysis Panel is a Livewire component that displays content analysis re
 
 The overall score is calculated from all enabled analyzers:
 
-```
+```text
 Score: 75/100
 
 ███████████░░░░ 75%
@@ -92,7 +92,7 @@ Each analyzer displays:
 
 ### Example Results
 
-```
+```text
 ✓ Meta Title Length
   Title is 45 characters (recommended: 50-60)
 
@@ -109,7 +109,7 @@ Each analyzer displays:
 
 Checks content readability using Flesch-Kincaid:
 
-```
+```text
 ✓ Readability
   Grade level: 7.2 (target: ≤8)
 ```
@@ -118,7 +118,7 @@ Checks content readability using Flesch-Kincaid:
 
 Checks focus keyword usage:
 
-```
+```text
 ⚠ Keyword Density
   "laravel seo" appears 0.5% (recommended: 1-3%)
 ```
@@ -127,7 +127,7 @@ Checks focus keyword usage:
 
 Checks keyword placement:
 
-```
+```text
 ✓ Focus Keyword in Title
   Focus keyword found in title
 
@@ -139,7 +139,7 @@ Checks keyword placement:
 
 Validates title and description length:
 
-```
+```text
 ✓ Meta Title Length
   45 characters (50-60 recommended)
 
@@ -151,7 +151,7 @@ Validates title and description length:
 
 Analyzes H1-H6 usage:
 
-```
+```text
 ✓ Heading Structure
   1 H1, 3 H2s, 5 H3s - Good hierarchy
 ```
@@ -160,7 +160,7 @@ Analyzes H1-H6 usage:
 
 Checks for missing alt attributes:
 
-```
+```text
 ✗ Image Alt Text
   3 of 5 images missing alt text
 ```
@@ -169,7 +169,7 @@ Checks for missing alt attributes:
 
 Counts internal links:
 
-```
+```text
 ⚠ Internal Links
   1 internal link (minimum 2 recommended)
 ```
@@ -178,7 +178,7 @@ Counts internal links:
 
 Checks word count:
 
-```
+```text
 ✓ Content Length
   1,250 words (minimum 300)
 ```
@@ -301,6 +301,6 @@ When queued, the panel shows a loading state until complete.
 
 ## Next Steps
 
-- [SEO Analysis](../advanced/analysis.md) - Analysis documentation
-- [SEO Meta Editor](./seo-meta-editor.md) - Main SEO editor
-- [Configuration](../installation/configuration.md) - Analyzer settings
+- [SEO Analysis](Advanced-Analysis) - Analysis documentation
+- [SEO Meta Editor](Seo-Meta-Editor) - Main SEO editor
+- [Configuration](Installation-Configuration) - Analyzer settings

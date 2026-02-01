@@ -103,26 +103,36 @@ $robotsService = app('seo.robots');
 // Generate content
 $content = $robotsService->generate();
 
-// Add disallow rule
-$robotsService->addDisallow('/secret');
+// Add disallow rule (default user-agent: *)
+$robotsService->disallow('/secret');
 
 // Add allow rule
-$robotsService->addAllow('/public');
+$robotsService->allow('/public');
 
-// Add bot-specific rule
-$robotsService->addBotRule('Bingbot', [
-    'disallow' => ['/archive'],
-    'crawl_delay' => 5,
-]);
+// Add bot-specific rules
+$robotsService->disallow('/archive', 'Bingbot');
+$robotsService->crawlDelay(5, 'Bingbot');
 
 // Add sitemap
 $robotsService->addSitemap('https://example.com/sitemap.xml');
 
-// Set crawl delay
-$robotsService->setCrawlDelay(10);
+// Set crawl delay for all bots
+$robotsService->crawlDelay(10);
 
-// Set host
+// Set host directive
 $robotsService->setHost('example.com');
+
+// Get rules for a specific user-agent
+$rules = $robotsService->getRulesForUserAgent('Googlebot');
+
+// Get all user agents with rules
+$userAgents = $robotsService->getUserAgents();
+
+// Clear all rules and start fresh
+$robotsService->clearRules();
+
+// Remove rules for a specific user-agent
+$robotsService->removeUserAgent('GPTBot');
 ```
 
 ### Using Helper
@@ -229,7 +239,7 @@ Or in the service:
 $robotsService = app('seo.robots');
 
 if (!app()->environment('production')) {
-    $robotsService->blockAll();
+    $robotsService->disallow('/');
 }
 ```
 
@@ -347,11 +357,15 @@ Use Google Search Console to test your robots.txt.
 ```php
 $robotsService = app('seo.robots');
 
-// Check if a URL is allowed
-$allowed = $robotsService->isAllowed('/some/path', 'Googlebot');
+// Get rules for a specific user-agent
+$rules = $robotsService->getRulesForUserAgent('Googlebot');
 
-// Get rules for a bot
-$rules = $robotsService->getRulesForBot('Googlebot');
+// Check the disallow and allow arrays
+$disallowedPaths = $rules['disallow'] ?? [];
+$allowedPaths = $rules['allow'] ?? [];
+
+// Get all configured user agents
+$userAgents = $robotsService->getUserAgents();
 ```
 
 ## Caching
@@ -365,10 +379,11 @@ Robots.txt can be cached:
 ],
 ```
 
-Clear cache:
+Clear cache using the CacheService:
 
 ```php
-$robotsService->clearCache();
+$cacheService = app('seo.cache');
+$cacheService->forget('robots');
 ```
 
 ## Events
@@ -377,6 +392,6 @@ The robots.txt generation doesn't dispatch events by default, but you can hook i
 
 ## Next Steps
 
-- [XML Sitemaps](./sitemaps.md) - Sitemap configuration
-- [Configuration](../installation/configuration.md) - Full config reference
-- [Artisan Commands](./artisan-commands.md) - CLI tools
+- [XML Sitemaps](Sitemaps) - Sitemap configuration
+- [Configuration](Installation-Configuration) - Full config reference
+- [Artisan Commands](Artisan-Commands) - CLI tools

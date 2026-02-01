@@ -21,9 +21,9 @@ The package caches:
 // In config/seo.php
 'cache' => [
     'enabled' => true,
-    'driver' => null,       // null = default driver
-    'prefix' => 'seo_',
     'ttl' => 3600,          // 1 hour default
+    'driver' => null,       // null = default driver
+    'prefix' => 'seo',
 ],
 ```
 
@@ -33,18 +33,18 @@ Each feature has its own cache settings:
 
 ```php
 'redirects' => [
-    'cache' => true,
-    'cache_ttl' => 3600,
-],
-
-'sitemap' => [
-    'cache' => true,
+    'cache_enabled' => true,
     'cache_ttl' => 86400,   // 24 hours
 ],
 
+'sitemap' => [
+    'cache_enabled' => true,
+    'cache_ttl' => 3600,    // 1 hour
+],
+
 'analysis' => [
-    'cache' => true,
-    'cache_ttl' => 86400,
+    'cache_enabled' => true,
+    'cache_ttl' => 86400,   // 24 hours
 ],
 ```
 
@@ -74,7 +74,7 @@ $exists = $cacheService->has('meta', $model->id);
 $cacheService->forget('meta', $model->id);
 
 // Clear all caches for a model
-$cacheService->clearForModel($model);
+$cacheService->clearAllForModel($model);
 
 // Clear all SEO caches
 $cacheService->flush();
@@ -128,21 +128,11 @@ Redirect::create([...]);
 
 ```php
 // When sitemap is regenerated
-seoGenerateSitemap();
+app('seo.sitemap')->generate();
 // → Clears: seo_sitemap_*
 ```
 
 ## Manual Cache Clearing
-
-### Using Helper
-
-```php
-// Clear cache for a model
-seoClearCache($post);
-
-// Clear all SEO caches
-seoClearCache();
-```
 
 ### Using Service
 
@@ -224,12 +214,7 @@ Cache::tags('seo:analysis')->flush();
 
 ## Warming the Cache
 
-### On Deployment
-
-```php
-// In a deployment script or command
-Artisan::call('seo:warm-cache');
-```
+The package provides `seo:generate-sitemap` and `seo:submit-sitemap` commands, but cache warming is application-specific. Create a custom command to warm your SEO caches:
 
 ### Custom Warm Command
 
@@ -253,18 +238,27 @@ class WarmSeoCache extends Command
         });
 
         // Warm sitemap cache
-        seoGenerateSitemap();
+        app('seo.sitemap')->generate();
 
         // Warm analysis cache
         Post::chunk(100, function ($posts) {
             foreach ($posts as $post) {
-                seoAnalyze($post);
+                app('seo.analysis')->analyze($post);
             }
         });
 
         $this->info('SEO cache warmed.');
     }
 }
+```
+
+### On Deployment
+
+After creating the custom command above, use it in deployment scripts:
+
+```php
+// In a deployment script or command
+Artisan::call('seo:warm-cache');
 ```
 
 ## Disabling Caching
@@ -281,21 +275,27 @@ class WarmSeoCache extends Command
 
 ```php
 'redirects' => [
-    'cache' => false,
+    'cache_enabled' => false,
 ],
 
 'sitemap' => [
-    'cache' => false,
+    'cache_enabled' => false,
 ],
 ```
 
 ### Temporarily
 
+To bypass caching for a single operation, call the data method directly or temporarily disable caching:
+
 ```php
-// Bypass cache for a single operation
-$cacheService->bypass(function () use ($post) {
-    return $post->getSeoData();
-});
+// Option 1: Disable caching temporarily via config
+config(['seo.cache.enabled' => false]);
+$data = $post->getSeoData();
+config(['seo.cache.enabled' => true]);
+
+// Option 2: Clear cache before fetching fresh data
+$cacheService->clearAllForModel($post);
+$data = $post->getSeoData();
 ```
 
 ## Cache Performance Tips
@@ -344,11 +344,15 @@ Cache::tags('seo:redirects')->flush();
 
 ### Cache Hit Rate
 
-Monitor your cache hit rate to ensure effectiveness:
+Monitor your cache hit rate to ensure effectiveness. Use Laravel's built-in cache debugging:
 
 ```php
-// Log cache hits/misses
-$cacheService->enableLogging();
+// Use Laravel's Cache spy in tests
+Cache::spy();
+
+// Or add custom event listeners for cache hits/misses
+Event::listen('cache.hit', fn ($key) => Log::debug("Cache hit: {$key}"));
+Event::listen('cache.missed', fn ($key) => Log::debug("Cache miss: {$key}"));
 ```
 
 ### Cache Size
@@ -374,6 +378,6 @@ Event::listen(SeoCacheCleared::class, function ($event) {
 
 ## Next Steps
 
-- [Configuration](../installation/configuration.md) - Full configuration reference
-- [Artisan Commands](./artisan-commands.md) - CLI tools
-- [Performance Tips](../troubleshooting.md) - Troubleshooting
+- [Configuration](Installation-Configuration) - Full configuration reference
+- [Artisan Commands](Artisan-Commands) - CLI tools
+- [Performance Tips](Troubleshooting) - Troubleshooting

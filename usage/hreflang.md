@@ -55,20 +55,25 @@ use ArtisanPackUI\Seo\Services\HreflangService;
 
 $hreflangService = app(HreflangService::class);
 
-// Set hreflang for a model
-$hreflangService->setHreflang($post, [
+// Get the SeoMeta record for the model
+$seoMeta = $post->getOrCreateSeoMeta();
+
+// Set alternate URL for a single locale
+$hreflangService->setAlternateUrl($seoMeta, 'en', 'https://example.com/post');
+$hreflangService->setAlternateUrl($seoMeta, 'fr', 'https://example.fr/article');
+
+// Or set multiple alternate URLs at once
+$hreflangService->setAlternateUrls($seoMeta, [
     'en' => 'https://example.com/post',
     'fr' => 'https://example.fr/article',
-]);
-
-// Add a single language
-$hreflangService->addLanguage($post, 'de', 'https://example.de/beitrag');
+], replace: false); // false = merge with existing, true = replace all
 
 // Remove a language
-$hreflangService->removeLanguage($post, 'de');
+$hreflangService->removeAlternateUrl($seoMeta, 'de');
 
-// Get all hreflang URLs
-$urls = $hreflangService->getHreflang($post);
+// Get hreflang tags for rendering
+$tags = $hreflangService->getHreflangTags($post);
+// Returns: [['hreflang' => 'en', 'href' => '...'], ...]
 ```
 
 ## x-default Tag
@@ -247,12 +252,14 @@ use ArtisanPackUI\Seo\Services\HreflangService;
 
 $hreflangService = app(HreflangService::class);
 
-// Validate hreflang configuration
-$errors = $hreflangService->validate($post);
+// Validate a locale code format
+$isValid = $hreflangService->validateLocale('en-US'); // Returns bool
 
-if (count($errors) > 0) {
-    // Handle validation errors
-}
+// Check if model has hreflang data
+$hasData = $hreflangService->hasHreflangData($post);
+
+// Get hreflang count for a model
+$count = $hreflangService->getHreflangCount($post);
 ```
 
 ## Best Practices
@@ -283,7 +290,7 @@ if (count($errors) > 0) {
 
 ## Next Steps
 
-- [Meta Tags](./meta-tags.md) - Basic meta tag management
-- [Model Integration](./model-integration.md) - HasSeo trait reference
-- [Configuration](../installation/configuration.md) - Hreflang settings
-- [Troubleshooting](../troubleshooting.md) - Common issues and solutions
+- [Meta Tags](Meta-Tags) - Basic meta tag management
+- [Model Integration](Model-Integration) - HasSeo trait reference
+- [Configuration](Installation-Configuration) - Hreflang settings
+- [Troubleshooting](Troubleshooting) - Common issues and solutions
